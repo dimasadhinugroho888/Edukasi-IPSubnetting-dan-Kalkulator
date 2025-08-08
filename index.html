@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>🧮 Kalkulator & Edukasi IP Subnetting</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter&display=swap');
+  :root {
+    --color-bg-light: #f9faff;
+    --color-bg-dark: #0f1724;
+    --color-primary: #00d4ff;
+    --color-primary-dark: #0088aa;
+    --color-text-light: #0b2540;
+    --color-text-dark: #e6f2ff;
+    --color-card-light: #fff;
+    --color-card-dark: rgba(255, 255, 255, 0.04);
+    --color-shadow: rgba(0, 212, 255, 0.3);
+  }
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    font-family: 'Inter', sans-serif;
+    margin: 0; padding: 0;
+    background: var(--color-bg-dark);
+    color: var(--color-text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: background-color 0.3s, color 0.3s;
+  }
+  body.light {
+    background: var(--color-bg-light);
+    color: var(--color-text-light);
+  }
+  header {
+    background: var(--color-card-dark);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 0 12px var(--color-shadow);
+    user-select: none;
+  }
+  body.light header {
+    background: var(--color-card-light);
+    box-shadow: 0 0 12px rgba(0,0,0,0.1);
+  }
+  h1 {
+    margin: 0;
+    font-weight: 700;
+    font-size: 1.9rem;
+  }
+  main {
+    flex-grow: 1;
+    max-width: 700px;
+    margin: 2rem auto 4rem;
+    padding: 0 1rem;
+  }
+  label {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.4rem;
+  }
+  input {
+    width: 100%;
+    padding: 0.75rem;
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: none;
+    outline-offset: 2px;
+    outline-color: var(--color-primary);
+    transition: background-color 0.3s, color 0.3s;
+    user-select: text;
+  }
+  select {
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: none;
+    outline-offset: 2px;
+    outline-color: var(--color-primary);
+    margin-bottom: 1.25rem;
+    font-size: 1rem;
+    width: 100%;
+  }
+  body.light input, body.light select {
+    background: #f0f4f8;
+    color: var(--color-text-light);
+  }
+  body:not(.light) input, body:not(.light) select {
+    background: rgba(255,255,255,0.05);
+    color: var(--color-text-dark);
+  }
+  button {
+    cursor: pointer;
+    background: var(--color-primary);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 0.85rem 1.5rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    box-shadow: 0 4px 10px var(--color-shadow);
+    transition: background-color 0.25s ease, transform 0.25s ease;
+    user-select: none;
+    margin-right: 1rem;
+  }
+  button:last-child {
+    margin-right: 0;
+  }
+  button:hover {
+    background: var(--color-primary-dark);
+    transform: scale(1.07);
+  }
+  .result {
+    margin-top: 1.8rem;
+    background: var(--color-card-dark);
+    border-radius: 12px;
+    padding: 1.6rem 2rem;
+    box-shadow: 0 0 20px var(--color-shadow);
+    font-weight: 600;
+    user-select: text;
+  }
+  body.light .result {
+    background: var(--color-card-light);
+    color: var(--color-text-light);
+  }
+  .result p {
+    margin: 0.4rem 0;
+    font-size: 1.1rem;
+  }
+  footer {
+    text-align: center;
+    padding: 1.3rem;
+    font-size: 0.9rem;
+    opacity: 0.6;
+    user-select: none;
+  }
+  /* Modal Styles */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 20;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    overflow-y: auto;
+  }
+  .modal.show {
+    display: flex;
+  }
+  .modal-content {
+    background: var(--color-card-dark);
+    border-radius: 12px;
+    max-width: 600px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2rem 2.5rem;
+    box-shadow: 0 0 25px var(--color-shadow);
+    color: var(--color-text-dark);
+    position: relative;
+  }
+  body.light .modal-content {
+    background: var(--color-card-light);
+    color: var(--color-text-light);
+  }
+  .modal-content h2 {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    font-size: 1.6rem;
+  }
+  .modal-content ul {
+    padding-left: 1.3rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+  .modal-content p {
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    font-size: 1rem;
+  }
+  .close-btn {
+    position: absolute;
+    top: 1rem;
+    right: 1.5rem;
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    cursor: pointer;
+    user-select: none;
+    transition: color 0.3s ease;
+  }
+  .close-btn:hover {
+    color: #0088aa;
+  }
+  /* Dark mode toggle */
+  .toggle-theme {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: var(--color-primary);
+    color: #000;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 1.5rem;
+    line-height: 42px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    box-shadow: 0 0 15px var(--color-shadow);
+    transition: background-color 0.3s;
+  }
+  .toggle-theme:hover {
+    background: #00aacd;
+  }
+  /* Animations */
+  .fade-in {
+    animation: fadeIn 0.7s ease forwards;
+  }
+  @keyframes fadeIn {
+    from {opacity: 0; transform: translateY(10px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+
+  /* Subnet Visualizer */
+  .subnet-visualizer {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .block {
+    flex: 1 1 150px;
+    max-width: 180px;
+    border-radius: 12px;
+    padding: 1rem;
+    color: white;
+    font-weight: 700;
+    font-size: 1.1rem;
+    user-select: text;
+    box-shadow: 0 0 15px var(--color-shadow);
+    position: relative;
+    opacity: 0;
+    transform: translateY(15px);
+    animation-fill-mode: forwards;
+  }
+  .block.network {
+    background: #00a8ff;
+  }
+  .block.broadcast {
+    background: #ff3b3b;
+  }
+  .block.firsthost {
+    background: #28c76f;
+  }
+  .block.lasthost {
+    background: #fba819;
+  }
+  .block.hostcount {
+    background: #6c757d;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .block.show {
+    animation: slideUpFade 0.5s ease forwards;
+  }
+  @keyframes slideUpFade {
+    from {opacity: 0; transform: translateY(15px);}
+    to {opacity: 1; transform: translateY(0);}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧮 Kalkulator & Edukasi IP Subnetting</h1>
+</header>
+
+<main>
+  <label for="ipInput">Masukkan IP Address (contoh: 192.168.1.10 atau 10.0.0.1/24):</label>
+  <input type="text" id="ipInput" placeholder="192.168.1.10 atau 10.0.0.1/24" autocomplete="off" spellcheck="false" />
+  
+  <label for="maskInput">Subnet Mask (opsional, misal 255.255.255.0 atau /24):</label>
+  <input type="text" id="maskInput" placeholder="255.255.255.0 atau /24" autocomplete="off" spellcheck="false" />
+
+  <div style="margin-bottom: 1.5rem;">
+    <button id="calcBtn">Hitung</button>
+    <button id="infoBtn">ℹ Informasi</button>
+  </div>
+
+  <section id="result" class="result" aria-live="polite" role="region" style="display:none;"></section>
+
+  <section id="subnetVisualizer" class="subnet-visualizer" aria-label="Visualisasi subnet" style="display:none;">
+    <div class="block network" title="Network Address"></div>
+    <div class="block broadcast" title="Broadcast Address"></div>
+    <div class="block firsthost" title="Host Pertama"></div>
+    <div class="block lasthost" title="Host Terakhir"></div>
+    <div class="block hostcount" title="Jumlah Host"></div>
+  </section>
+</main>
+
+<!-- Modal Informasi -->
+<div class="modal" id="modalInfo" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+  <div class="modal-content">
+    <span class="close-btn" id="modalCloseBtn" aria-label="Tutup informasi">&times;</span>
+    <h2 id="modalTitle">📚 Informasi IP Address & Subnetting</h2>
+    <p><strong>IP Address</strong> adalah alamat unik yang diberikan kepada perangkat di jaringan komputer. Contohnya: <code>192.168.1.1</code>.</p>
+    <p><strong>IPv4</strong> menggunakan format 32-bit yang terdiri dari 4 oktet, sedangkan <strong>IPv6</strong> menggunakan 128-bit.</p>
+    <p><strong>Kelas IP:</strong></p>
+    <ul>
+      <li><strong>Kelas A:</strong> 1.0.0.0 – 126.255.255.255, subnet mask default: 255.0.0.0 (/8)</li>
+      <li><strong>Kelas B:</strong> 128.0.0.0 – 191.255.255.255, subnet mask default: 255.255.0.0 (/16)</li>
+      <li><strong>Kelas C:</strong> 192.0.0.0 – 223.255.255.255, subnet mask default: 255.255.255.0 (/24)</li>
+      <li><strong>Kelas D:</strong> 224.0.0.0 – 239.255.255.255 (Multicast)</li>
+      <li><strong>Kelas E:</strong> 240.0.0.0 – 255.255.255.255 (Reserved)</li>
+    </ul>
+    <p><strong>Subnet Mask</strong> membagi IP menjadi bagian network dan host, membantu mengelompokkan perangkat dalam subnet yang sama.</p>
+    <p><strong>CIDR (Classless Inter-Domain Routing)</strong> adalah cara menuliskan subnet mask secara singkat menggunakan notasi /n (misal /24).</p>
+    <p><strong>Network Address</strong> adalah alamat identitas jaringan, biasanya diakhiri dengan angka nol dalam subnet.</p>
+    <p><strong>Broadcast Address</strong> adalah alamat yang digunakan untuk mengirim pesan ke semua host dalam subnet.</p>
+    <p><strong>Wildcard Mask</strong> adalah kebalikan dari subnet mask, sering dipakai dalam konfigurasi firewall dan routing.</p>
+    <p><strong>Manfaat subnetting:</strong> mengurangi broadcast, meningkatkan keamanan, dan mengoptimalkan penggunaan IP.</p>
+    <p>Selamat belajar dan gunakan subnetting dengan bijak!</p>
+  </div>
+</div>
+
+<!-- Dark Mode Toggle -->
+<div class="toggle-theme" id="toggleTheme" title="Toggle Light/Dark Mode" role="button" aria-pressed="false" tabindex="0">🌙</div>
+
+<script>
+// --- Tema gelap/terang ---
+const body = document.body;
+const toggleThemeBtn = document.getElementById('toggleTheme');
+const themeKey = 'subnetCalcTheme';
+
+function applyTheme(theme) {
+  if(theme === 'light') {
+    body.classList.add('light');
+    toggleThemeBtn.textContent = '🌙';
+    toggleThemeBtn.setAttribute('aria-pressed', 'true');
+  } else {
+    body.classList.remove('light');
+    toggleThemeBtn.textContent = '☀️';
+    toggleThemeBtn.setAttribute('aria-pressed', 'false');
+  }
+  localStorage.setItem(themeKey, theme);
+}
+toggleThemeBtn.addEventListener('click', () => {
+  const current = localStorage.getItem(themeKey) || 'dark';
+  const newTheme = current === 'dark' ? 'light' : 'dark';
+  applyTheme(newTheme);
+});
+toggleThemeBtn.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    toggleThemeBtn.click();
+  }
+});
+applyTheme(localStorage.getItem(themeKey) || 'dark');
+
+// --- Modal info ---
+const modalInfo = document.getElementById('modalInfo');
+const infoBtn = document.getElementById('infoBtn');
+const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+infoBtn.addEventListener('click', () => {
+  modalInfo.classList.add('show');
+  modalInfo.focus();
+});
+modalCloseBtn.addEventListener('click', () => {
+  modalInfo.classList.remove('show');
+});
+modalInfo.addEventListener('click', e => {
+  if(e.target === modalInfo) {
+    modalInfo.classList.remove('show');
+  }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === "Escape" && modalInfo.classList.contains('show')) {
+    modalInfo.classList.remove('show');
+  }
+});
+
+// --- Parsing input & kalkulasi subnet ---
+function ipToArray(ip) {
+  const parts = ip.trim().split('.');
+  if(parts.length !== 4) return null;
+  if(parts.some(p => isNaN(p) || p < 0 || p > 255)) return null;
+  return parts.map(Number);
+}
+
+function cidrToMask(cidr) {
+  if(cidr < 0 || cidr > 32) return null;
+  let mask = [];
+  for(let i=0; i<4; i++) {
+    if(cidr >= 8) {
+      mask.push(255);
+      cidr -= 8;
+    } else {
+      mask.push(256 - Math.pow(2, 8 - cidr));
+      cidr = 0;
+    }
+  }
+  return mask;
+}
+
+function maskToCidr(mask) {
+  let cidr = 0;
+  mask.forEach(octet => {
+    let bin = octet.toString(2);
+    for(let i=0; i<bin.length; i++) {
+      if(bin[i] === '1') cidr++;
+    }
+  });
+  return cidr;
+}
+
+function parseInput(inputIP, inputMask) {
+  inputIP = inputIP.trim();
+  inputMask = inputMask.trim();
+
+  let ip = '';
+  let cidr = null;
+  if(inputIP.includes('/')) {
+    let parts = inputIP.split('/');
+    ip = parts[0];
+    cidr = Number(parts[1]);
+  } else {
+    ip = inputIP;
+  }
+
+  const ipArr = ipToArray(ip);
+  if(!ipArr) return {error: "IP tidak valid"};
+
+  if(cidr === null) {
+    if(inputMask.startsWith('/')) {
+      cidr = Number(inputMask.slice(1));
+    } else if(inputMask) {
+      const maskArr = ipToArray(inputMask);
+      if(!maskArr) return {error: "Subnet mask tidak valid"};
+      cidr = maskToCidr(maskArr);
+    }
+  }
+
+  if(cidr === null || cidr < 0 || cidr > 32) return {error: "CIDR/Subnet mask tidak valid"};
+
+  return {ip: ipArr, cidr};
+}
+
+function arrayToIp(arr) {
+  return arr.join('.');
+}
+
+function invertMask(mask) {
+  return mask.map(octet => 255 - octet);
+}
+
+function formatNumber(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+}
+
+function calculateSubnet(ip, cidr) {
+  // Hitung subnet mask
+  let mask = cidrToMask(cidr);
+  if(!mask) return null;
+
+  // Network address
+  let network = ip.map((octet,i) => octet & mask[i]);
+  // Broadcast address
+  let broadcast = network.map((octet,i) => octet | (255 - mask[i]));
+  // Wildcard mask
+  let wildcard = invertMask(mask);
+
+  // Total host
+  let totalHosts = (cidr === 32) ? 1 : Math.pow(2, 32 - cidr);
+  let usableHosts = totalHosts > 2 ? totalHosts - 2 : totalHosts;
+
+  // First host
+  let firstHost = [...network];
+  if(usableHosts > 0) {
+    firstHost[3] = firstHost[3] + 1;
+  }
+  // Last host
+  let lastHost = [...broadcast];
+  if(usableHosts > 0) {
+    lastHost[3] = lastHost[3] -1;
+  }
+
+  // Class IP
+  let ipClass = '?';
+  if(ip[0] >=1 && ip[0] <=126) ipClass = 'A';
+  else if(ip[0] >=128 && ip[0] <=191) ipClass = 'B';
+  else if(ip[0] >=192 && ip[0] <=223) ipClass = 'C';
+  else if(ip[0] >=224 && ip[0] <=239) ipClass = 'D (Multicast)';
+  else if(ip[0] >=240 && ip[0] <=255) ipClass = 'E (Reserved)';
+
+  return {
+    subnetMask: arrayToIp(mask),
+    networkAddr: arrayToIp(network),
+    broadcastAddr: arrayToIp(broadcast),
+    wildcardMask: arrayToIp(wildcard),
+    totalHosts,
+    usableHosts,
+    firstHost: arrayToIp(firstHost),
+    lastHost: arrayToIp(lastHost),
+    ipClass,
+  };
+}
+
+// --- Animasi visualisasi subnetting ---
+function animateBlocks() {
+  const blocks = document.querySelectorAll('.subnet-visualizer .block');
+  blocks.forEach((block, idx) => {
+    block.style.opacity = 0;
+    block.style.transform = 'translateY(15px)';
+    setTimeout(() => {
+      block.classList.add('show');
+    }, idx * 400);
+  });
+}
+
+// --- Event Kalkulasi ---
+const calcBtn = document.getElementById('calcBtn');
+const resultDiv = document.getElementById('result');
+const subnetVisualizer = document.getElementById('subnetVisualizer');
+
+calcBtn.addEventListener('click', () => {
+  resultDiv.classList.remove('fade-in');
+  subnetVisualizer.style.display = 'none';
+
+  const ipInput = document.getElementById('ipInput').value;
+  const maskInput = document.getElementById('maskInput').value;
+  
+  const parsed = parseInput(ipInput, maskInput);
+  if(parsed.error) {
+    resultDiv.style.display = 'block';
+    resultDiv.classList.add('fade-in');
+    resultDiv.innerHTML = `<p style="color:#f44336;"><strong>Error:</strong> ${parsed.error}</p>`;
+    return;
+  }
+
+  const data = calculateSubnet(parsed.ip, parsed.cidr);
+
+  resultDiv.style.display = 'block';
+  resultDiv.classList.add('fade-in');
+  resultDiv.innerHTML = `
+    <p><strong>IP Address:</strong> ${parsed.ip.join('.')}</p>
+    <p><strong>Kelas IP:</strong> ${data.ipClass}</p>
+    <p><strong>Subnet Mask:</strong> ${data.subnetMask} (/${parsed.cidr})</p>
+    <p><strong>Network Address:</strong> ${data.networkAddr}</p>
+    <p><strong>Broadcast Address:</strong> ${data.broadcastAddr}</p>
+    <p><strong>Wildcard Mask:</strong> ${data.wildcardMask}</p>
+    <p><strong>Jumlah Total Host:</strong> ${formatNumber(data.totalHosts)}</p>
+    <p><strong>Jumlah Host Yang Dapat Digunakan:</strong> ${formatNumber(data.usableHosts)}</p>
+    <p><strong>Alamat Host Pertama:</strong> ${data.firstHost}</p>
+    <p><strong>Alamat Host Terakhir:</strong> ${data.lastHost}</p>
+  `;
+
+  // Visualisasi subnetting dengan animasi
+  subnetVisualizer.style.display = 'flex';
+  const blocks = subnetVisualizer.querySelectorAll('.block');
+  blocks[0].textContent = data.networkAddr;
+  blocks[1].textContent = data.broadcastAddr;
+  blocks[2].textContent = data.firstHost;
+  blocks[3].textContent = data.lastHost;
+  blocks[4].textContent = `Host: ${formatNumber(data.usableHosts)}`;
+
+  blocks.forEach(b => {
+    b.classList.remove('show');
+    b.style.opacity = 0;
+    b.style.transform = 'translateY(15px)';
+  });
+
+  animateBlocks();
+});
+</script>
+
+<footer>Made by Dimas Adhi Nugroho</footer>
+
+</body>
+</html>
